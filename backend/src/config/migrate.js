@@ -108,6 +108,49 @@ const MIGRATIONS = [
       AND lower(t.requester_email) = lower(u.email);
   `,
   `
+    DO $$
+    BEGIN
+      IF EXISTS (SELECT 1 FROM pg_type WHERE typname = 'plan_tier') THEN
+        ALTER TYPE plan_tier ADD VALUE IF NOT EXISTS 'standard';
+      END IF;
+    END $$;
+  `,
+  `
+    INSERT INTO plan_limits (plan, max_users, max_tickets, analytics, csv_export)
+    VALUES
+      ('standard', 5, 100, 'basic', false),
+      ('pro', NULL, NULL, 'full', true)
+    ON CONFLICT (plan) DO UPDATE
+      SET max_users = EXCLUDED.max_users,
+          max_tickets = EXCLUDED.max_tickets,
+          analytics = EXCLUDED.analytics,
+          csv_export = EXCLUDED.csv_export;
+  `,
+  `
+    DO $$
+    BEGIN
+      IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'organisations') THEN
+        UPDATE organisations SET plan = 'standard'::plan_tier WHERE plan::text IN ('free', 'plus');
+      END IF;
+    END $$;
+  `,
+  async (client) => {
+    const email = process.env.SUPERADMIN_EMAIL;
+    const password = process.env.SUPERADMIN_PASSWORD;
+    if (!email || !password) return;
+    const exists = await client.query(
+      `SELECT 1 FROM users WHERE lower(email) = lower($1)`,
+      [email]
+    );
+    if (exists.rowCount === 0) {
+      await client.query(
+        `INSERT INTO users (org_id, name, email, password_hash, role, active)
+         VALUES (NULL, 'Zebra Platform Admin', $1, crypt($2, gen_salt('bf')), 'superadmin', true)`,
+        [email, password]
+      );
+    }
+  },
+  `
     INSERT INTO tickets (
       org_id,
       submitted_by,
@@ -194,7 +237,11 @@ const MIGRATIONS = [
 const runRuntimeMigrations = async () => {
   for (const migration of MIGRATIONS) {
     // eslint-disable-next-line no-await-in-loop
-    await pool.query(migration);
+    if (typeof migration === "function") {
+      await migration(pool);
+    } else {
+      await pool.query(migration);
+    }
   }
 };
 

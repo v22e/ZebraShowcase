@@ -14,7 +14,7 @@ DROP TYPE IF EXISTS demo_request_status;
 
 CREATE TYPE role_enum AS ENUM ('superadmin', 'org_owner', 'org_admin', 'user');
 CREATE TYPE organisation_status AS ENUM ('active', 'suspended');
-CREATE TYPE plan_tier AS ENUM ('free', 'plus', 'pro');
+CREATE TYPE plan_tier AS ENUM ('free', 'plus', 'standard', 'pro');
 CREATE TYPE demo_request_status AS ENUM ('new', 'contacted', 'converted', 'closed');
 
 CREATE TABLE organisations (
@@ -38,6 +38,7 @@ INSERT INTO plan_limits (plan, max_users, max_tickets, analytics, csv_export)
 VALUES
   ('free', 3, 50, 'basic', false),
   ('plus', 10, 500, 'full', false),
+  ('standard', 5, 100, 'basic', false),
   ('pro', NULL, NULL, 'full', true);
 
 CREATE TABLE users (
@@ -112,7 +113,7 @@ CREATE TABLE notification_preferences (
 );
 
 INSERT INTO organisations (id, name, plan, plan_updated_at, status)
-VALUES (1, 'ZebraSupport Demo Org', 'free', NOW(), 'active');
+VALUES (1, 'ZebraSupport Demo Org', 'standard', NOW(), 'active');
 
 INSERT INTO users (id, org_id, name, email, password_hash, role, active)
 VALUES

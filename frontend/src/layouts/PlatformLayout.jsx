@@ -34,6 +34,10 @@ const PlatformLayout = () => {
             <div className="text-right">
               <p className="text-sm font-bold">{user?.name}</p>
               <p className="text-xs text-white/70">{user?.email}</p>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                Superadmin
+              </span>
             </div>
             <button
               type="button"

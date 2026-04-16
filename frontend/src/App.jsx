@@ -23,6 +23,7 @@ import PlatformDemoRequestsPage from "./pages/platform/PlatformDemoRequestsPage"
 import PlatformLoginPage from "./pages/platform/PlatformLoginPage";
 import PlatformOrganisationDetailPage from "./pages/platform/PlatformOrganisationDetailPage";
 import PlatformOrganisationsPage from "./pages/platform/PlatformOrganisationsPage";
+import SuperadminLoginPage from "./pages/SuperadminLoginPage";
 
 const App = () => {
   return (
@@ -33,6 +34,7 @@ const App = () => {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/platform/login" element={<PlatformLoginPage />} />
+        <Route path="/superadmin" element={<SuperadminLoginPage />} />
 
         <Route
           path="/admin"

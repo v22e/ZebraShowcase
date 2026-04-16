@@ -82,26 +82,25 @@ const BillingPage = () => {
           <thead className="bg-zebra-gray/50 text-left uppercase tracking-[0.1em]">
             <tr>
               <th className="px-3 py-2">Feature</th>
-              <th className="px-3 py-2">Free</th>
-              <th className="px-3 py-2">Plus</th>
+              <th className="px-3 py-2">Standard</th>
               <th className="px-3 py-2">Pro</th>
             </tr>
           </thead>
           <tbody>
-            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">Users</td><td className="px-3 py-2">3</td><td className="px-3 py-2">10</td><td className="px-3 py-2">Unlimited</td></tr>
-            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">Tickets/month</td><td className="px-3 py-2">50</td><td className="px-3 py-2">500</td><td className="px-3 py-2">Unlimited</td></tr>
-            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">Analytics</td><td className="px-3 py-2">Basic</td><td className="px-3 py-2">Full</td><td className="px-3 py-2">Full</td></tr>
-            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">CSV Export</td><td className="px-3 py-2">No</td><td className="px-3 py-2">No</td><td className="px-3 py-2">Yes</td></tr>
-            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">Support</td><td className="px-3 py-2">Community</td><td className="px-3 py-2">Email</td><td className="px-3 py-2">Dedicated</td></tr>
-            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">Custom Branding</td><td className="px-3 py-2">No</td><td className="px-3 py-2">No</td><td className="px-3 py-2">Coming Soon</td></tr>
+            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">Users</td><td className="px-3 py-2">5</td><td className="px-3 py-2">Unlimited</td></tr>
+            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">Tickets/month</td><td className="px-3 py-2">100</td><td className="px-3 py-2">Unlimited</td></tr>
+            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">Analytics</td><td className="px-3 py-2">Basic</td><td className="px-3 py-2">Full</td></tr>
+            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">CSV Export</td><td className="px-3 py-2">No</td><td className="px-3 py-2">Yes</td></tr>
+            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">Support</td><td className="px-3 py-2">Email</td><td className="px-3 py-2">Dedicated</td></tr>
+            <tr className="border-t border-black/10"><td className="px-3 py-2 font-semibold">Custom Branding</td><td className="px-3 py-2">No</td><td className="px-3 py-2">Coming Soon</td></tr>
           </tbody>
         </table>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {["free", "plus", "pro"].map((plan) => {
+      <section className="grid gap-4 md:grid-cols-2">
+        {["standard", "pro"].map((plan) => {
           const isCurrent = plan === currentPlan;
-          const isDowngrade = ["plus", "pro"].includes(currentPlan) && plan === "free";
+          const isDowngrade = currentPlan === "pro" && plan === "standard";
           const buttonLabel = isCurrent ? "Current Plan" : isDowngrade ? "Contact Us" : "Book a Demo";
 
           return (
@@ -111,11 +110,9 @@ const BillingPage = () => {
                 <PlanBadge plan={plan} />
               </div>
               <p className="mt-2 text-sm text-black/70">
-                {plan === "plus"
-                  ? "Our team will set everything up for you"
-                  : plan === "pro"
-                    ? "Includes onboarding and dedicated support"
-                    : "We can help find the right plan for your needs"}
+                {plan === "standard"
+                  ? "Everything you need to get started — 5 users, 100 tickets/month"
+                  : "Unlimited users and tickets, full analytics, dedicated support"}
               </p>
 
               <button
@@ -138,7 +135,7 @@ const BillingPage = () => {
       </section>
 
       <p className="text-sm italic text-black/60">
-        ZebraSupport is currently in demo mode. Payment integration coming soon. Plan changes are free during this period.
+        Plans are assigned by your platform administrator. Contact us to upgrade.
       </p>
 
       <DemoRequestModal

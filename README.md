@@ -1,112 +1,36 @@
 # ZebraSupport
 
-**Strip away the chaos. Automate your support.**
+ZebraSupport is a full-stack B2B AI-powered customer support ticket platform.
 
-ZebraSupport is a B2B SaaS AI-powered customer support ticket platform with multi-tenancy, role-based access control, subscription plan management, and a full notifications system.
+Tagline: **"Strip away the chaos. Automate your support."**
 
-## Tech Stack
+## Stack
 
-- Frontend: React (Vite), Tailwind CSS, Recharts, lucide-react
-- Backend: Node.js, Express REST API
+- Frontend: React (Vite) + Tailwind CSS + Recharts + lucide-react
+- Backend: Node.js + Express REST API
 - Database: PostgreSQL
-- Queue/Cache: Redis + BullMQ (async AI auto-reply worker)
-- Auth: JWT access + refresh tokens in httpOnly cookies
-- Rate limiting: express-rate-limit + rate-limit-redis (Redis-backed)
-- Containers: Docker + docker-compose
+- Cache/Queue: Redis + BullMQ worker for async AI auto-replies
+- AI: Google Gemini (`gemini-1.5-flash`) via `@google/generative-ai`
+- Auth: JWT (access + refresh tokens in httpOnly cookies)
+- Containerization: Docker + docker-compose
 
-## Role Hierarchy
+## Modes
 
-1. `superadmin`
-Platform-level only (ZebraSupport internal), access to `/platform/*`.
-Can manage all organisations, plans, users, and demo requests.
+- `DEMO_MODE=true`:
+  - All admin data is scoped to demo org (`DEMO_ORG_ID`)
+  - Persistent demo banner shown in UI
+  - Register/login still works, users land in demo org context
+  - Ticket deletion is blocked
+- `DEMO_MODE=false`:
+  - Normal live multi-tenant mode
+  - New orgs start with empty tickets/analytics state
 
-2. `org_owner`
-Top user in an organisation, access to `/admin/*`.
-Full org control for users, settings, billing, and data.
+## Services (docker-compose)
 
-3. `org_admin`
-Operations manager in an organisation, access to `/admin/*`.
-Can manage tickets, analytics, and users with restricted hierarchy.
-
-4. `user`
-End user support requester, access to `/dashboard/*`.
-Can only submit and track own tickets, manage own profile/preferences.
-
-## Subscription Plans
-
-- Free: 3 users, 50 tickets/month, basic analytics
-- Plus: 10 users, 500 tickets/month, full analytics
-- Pro: Unlimited users/tickets, full analytics, CSV export
-
-Plan upgrades are handled through sales/demo flow (no self-serve payments).
-
-## Services
-
-- Frontend: `http://localhost:3000`
-- Backend: `http://localhost:5000`
-- Postgres: `localhost:5432`
-- Redis: `localhost:6379`
-
-All services include health checks. Backend waits for Postgres and Redis to be healthy before startup.
-
-## Demo Credentials
-
-- Superadmin (platform):
-`superadmin@zebrasupport.io` / `SuperAdmin123!`
-Access: `http://localhost:3000/platform/login`
-
-- Org Owner (demo org, Free plan):
-`admin@zebrasupport.io` / `Password123!`
-Access: `http://localhost:3000/admin/dashboard`
-
-- User (demo org):
-`agent@zebrasupport.io` / `Password123!`
-`user@zebrasupport.io` / `Password123!`
-Access: `http://localhost:3000/dashboard`
-
-## Local Setup
-
-1. Clone repository
-2. Copy env file
-
-```bash
-cp .env.example .env
-```
-
-3. Start stack
-
-```bash
-docker-compose up --build
-```
-
-4. Open app
-
-- `http://localhost:3000`
-
-## Health Check
-
-```bash
-curl http://localhost:5000/health
-```
-
-Returns:
-
-- `200` when healthy (`status: "ok"`)
-- `503` when degraded (`status: "degraded"`)
-
-Response shape:
-
-```json
-{
-  "status": "ok",
-  "timestamp": "<ISO timestamp>",
-  "uptime": 123.45,
-  "services": {
-    "database": "ok",
-    "redis": "ok"
-  }
-}
-```
+- `frontend` on `http://localhost:3000`
+- `backend` on `http://localhost:5000`
+- `postgres` on `localhost:5432`
+- `redis` on `localhost:6379`
 
 ## API Routes
 
@@ -117,16 +41,37 @@ Response shape:
 - `POST /api/auth/logout`
 - `GET /api/auth/me`
 
+### AI Chat
+
+- `POST /api/ai/chat` â€” Send a message to the AI assistant (requires authentication)
+
+**Request body:**
+```json
+{
+  "messages": [
+    { "role": "user", "content": "How do I create a ticket?" },
+    { "role": "model", "content": "You can create a ticket by..." },
+    { "role": "user", "content": "What about bulk import?" }
+  ]
+}
+```
+
+**Response:**
+```json
+{
+  "reply": "Bulk import is not currently supported, but you can..."
+}
+```
+
+The `messages` array is the full conversation history. Each entry has a `role` of `"user"` or `"model"` and a `content` string. The backend forwards the history to Google Gemini (`gemini-1.5-flash`) and streams a contextual reply. The endpoint requires a valid session cookie â€” unauthenticated requests return `401`.
+
 ### Tickets
 
 - `GET /api/tickets`
 - `GET /api/tickets/:id`
 - `POST /api/tickets`
 - `PATCH /api/tickets/:id`
-- `DELETE /api/tickets/reset`
-- `GET /api/tickets/export` (Pro only)
-- `POST /api/tickets/demo/load`
-- `DELETE /api/tickets/demo/remove`
+- `DELETE /api/tickets/:id`
 
 ### Analytics
 
@@ -134,93 +79,121 @@ Response shape:
 - `GET /api/analytics/volume`
 - `GET /api/analytics/health-score`
 
-### Users
+### Users / Settings
 
 - `GET /api/users`
-- `POST /api/users/invite`
+- `POST /api/users/invite` (stub)
 - `PATCH /api/users/:id/role`
 - `PATCH /api/users/:id/deactivate`
-- `PATCH /api/users/:id/activate`
-- `PATCH /api/users/me`
-- `PATCH /api/users/me/deactivate`
 
-### Notifications
+## Roles
 
-- `GET /api/notifications`
-- `GET /api/notifications/unread-count`
-- `PATCH /api/notifications/:id/read`
-- `PATCH /api/notifications/read-all`
-- `DELETE /api/notifications/:id`
-- `PATCH /api/notifications/preferences`
+- `owner`: full access
+- `admin`: manage users, analytics, ticket operations
+- `agent`: view/reply only to assigned tickets
 
-### Demo Requests
+## Demo Credentials
 
-- `POST /api/demo-requests`
+- Owner: `admin@zebrasupport.io` / `Password123!`
+- Admin: `ops.admin@zebrasupport.io` / `Password123!`
+- Agent: `agent@zebrasupport.io` / `Password123!`
 
-### Billing
+## Seed Data
 
-- `GET /api/billing/current`
+- 1 demo organisation (`ZebraSupport Demo Org`)
+- 3 demo users (owner/admin/agent)
+- 20+ realistic demo tickets with varied status/priority/timestamps
+- FAQ topics with canned AI auto-replies
 
-### Platform (superadmin only)
+## AI Features
 
-- `GET /api/platform/summary`
-- `POST /api/platform/organisations`
-- `GET /api/platform/organisations`
-- `GET /api/platform/organisations/:id`
-- `PATCH /api/platform/organisations/:id/plan`
-- `PATCH /api/platform/organisations/:id/suspend`
-- `PATCH /api/platform/organisations/:id/activate`
-- `DELETE /api/platform/organisations/:id`
-- `GET /api/platform/demo-requests`
-- `PATCH /api/platform/demo-requests/:id/status`
+ZebraSupport has two distinct AI integrations, both powered by Google Gemini.
 
-### Health
+### 1. AI Auto-Reply (ticket triage)
 
-- `GET /health`
+When a new ticket is submitted, a BullMQ background job:
+1. Classifies the ticket into a topic (e.g. "Billing Query", "Password Reset", "Account Access")
+2. Generates a context-aware reply using Gemini
+3. Saves the reply to the ticket and updates its status to `Auto-Replied`
 
-## Rate Limiting
+This happens automatically â€” no admin action required. Admins can still read the AI reply on the ticket detail page and add a manual reply on top.
 
-- Login route: 5 requests per IP per 1 minute
-- General API routes: 100 requests per IP per 1 minute
-- State is stored in Redis for multi-instance consistency
+### 2. AI Chat Widget (admin assistant)
 
-## Project Structure
+A floating chat bubble is available on every admin page (bottom-right corner). Click it to open a panel and ask the ZebraSupport assistant anything about the platform.
 
-```text
-.
-+-- backend/
-¦   +-- src/
-¦       +-- config/
-¦       +-- controllers/
-¦       +-- middleware/
-¦       +-- routes/
-¦       +-- services/
-¦       ¦   +-- notificationService.js
-¦       +-- utils/
-¦       +-- validators/
-+-- frontend/
-¦   +-- src/
-¦       +-- api/
-¦       +-- components/
-¦       +-- context/
-¦       +-- layouts/
-¦       +-- pages/
-¦           +-- admin/
-¦           +-- dashboard/
-¦           +-- platform/
-+-- docker/
-¦   +-- postgres/
-¦       +-- init.sql
-+-- docker-compose.yml
-+-- .env.example
-+-- README.md
+**How it works:**
+- Full conversation history is sent to Gemini on every message, so the assistant maintains context across the chat session
+- The session resets when you navigate away or refresh
+- The widget is only shown to authenticated admin/owner users â€” it is not visible on public pages
+
+**To use it:**
+1. Log in as an org owner or admin at `/login`
+2. Look for the black circle button in the bottom-right corner of any admin page
+3. Click it to open the chat panel
+4. Type your question and press Enter or click the send button
+
+**Example questions to try:**
+- "How do I invite a new user?"
+- "What does the Escalated status mean?"
+- "How do I read the analytics page?"
+- "What is the difference between Standard and Pro plans?"
+
+### Configuration
+
+Set your Gemini API key in `.env`:
+
 ```
+GEMINI_API_KEY=your-key-here
+```
+
+Get a free key at [aistudio.google.com](https://aistudio.google.com). Without this key the chat widget will return an error and auto-replies will fail silently.
+
+## Local Setup
+
+1. Clone repo
+2. Optional: copy env template to override defaults
+
+```bash
+cp .env.example .env
+```
+
+3. Start all services
+
+```bash
+docker-compose up --build
+```
+
+## FAQ
+
+**Q: How do I get started locally?**
+Clone the repo, optionally copy `.env.example` to `.env`, then run `docker-compose up --build`. The app will be available at `http://localhost:3000`.
+
+**Q: Can users self-register?**
+Yes â€” `POST /api/auth/register` is open. In demo mode, all registered users are placed into the demo org context automatically.
+
+**Q: What is demo mode?**
+Set `DEMO_MODE=true` in your env to lock all admin data to a single demo org. A persistent banner is shown in the UI, and ticket deletion is blocked. Useful for showcasing the product without risking data loss.
+
+**Q: Is the AI auto-reply using a real LLM?**
+Yes. Ticket auto-replies and the admin chat widget both use Google Gemini (`gemini-1.5-flash`). You need a `GEMINI_API_KEY` in your `.env`. Without it, auto-replies will fail silently and the chat widget will return an error message.
+
+**Q: Where are JWT tokens stored?**
+In `httpOnly` cookies (access + refresh tokens), not `localStorage`, to mitigate XSS token theft.
+
+**Q: Why does the backend wait before starting?**
+Docker health checks ensure Postgres and Redis are fully ready before the backend initialises, preventing connection errors on cold starts.
+
+**Q: Can I run the stack without Docker?**
+The stack is designed for Docker. Running services manually is possible but requires you to configure Postgres, Redis, and all environment variables yourself to match `.env.example`.
+
+**Q: What roles exist and what can they do?**
+- `owner` â€” full access to the org
+- `admin` â€” manage users, view analytics, perform ticket operations
+- `agent` â€” view and reply to assigned tickets only
 
 ## Notes
 
-- All org-level queries are scoped by `org_id`; superadmin routes bypass org scoping.
-- AI auto-reply is a mocked FAQ responder (no external LLM integration).
-- Demo tickets are flagged with `is_demo=true` and can be loaded/removed separately.
-- Notification preferences are per-user and default to enabled.
-- Plan enforcement is server-side; frontend guards are UX-level only.
-- Demo org starts on `free` plan to demonstrate limits on fresh builds.
+- All ticket/analytics/user data access is org-scoped server-side.
+- In demo mode, org context is forced to `DEMO_ORG_ID` for all authenticated users.
+- Both AI features (auto-reply and chat widget) require a valid `GEMINI_API_KEY`.

@@ -14,6 +14,7 @@ const platformRoutes = require("./routes/platformRoutes");
 const demoRequestRoutes = require("./routes/demoRequestRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const billingRoutes = require("./routes/billingRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
@@ -72,6 +73,7 @@ app.use("/api/platform", platformRoutes);
 app.use("/api/demo-requests", demoRequestRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/billing", billingRoutes);
+app.use("/api/ai", aiRoutes);
 
 app.use(errorHandler);
 

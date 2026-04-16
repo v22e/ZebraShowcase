@@ -68,6 +68,13 @@ const LoginPage = () => {
             Request a demo
           </Link>
         </p>
+
+        <p className="mt-4 text-center text-xs text-black/30">
+          Platform admin?{" "}
+          <Link to="/superadmin" className="text-black/50 underline">
+            Sign in here
+          </Link>
+        </p>
       </div>
     </div>
   );

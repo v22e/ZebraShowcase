@@ -10,7 +10,7 @@ import {
   updatePlatformOrganisationPlan
 } from "../../api/platform";
 
-const planOptions = ["free", "plus", "pro"];
+const planOptions = ["standard", "pro"];
 
 const PlatformOrganisationsPage = () => {
   const [organisations, setOrganisations] = useState([]);
@@ -20,7 +20,7 @@ const PlatformOrganisationsPage = () => {
   const [deletingOrg, setDeletingOrg] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [newOrgName, setNewOrgName] = useState("");
-  const [newOrgPlan, setNewOrgPlan] = useState("free");
+  const [newOrgPlan, setNewOrgPlan] = useState("standard");
 
   const loadOrganisations = async () => {
     try {
@@ -67,7 +67,7 @@ const PlatformOrganisationsPage = () => {
     try {
       await createPlatformOrganisation({ name: newOrgName, plan: newOrgPlan });
       setNewOrgName("");
-      setNewOrgPlan("free");
+      setNewOrgPlan("standard");
       showToast("Organisation created.");
       await loadOrganisations();
     } catch (err) {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bot, Gauge, Layers3, Workflow } from "lucide-react";
+import { Bot, ChevronDown, Gauge, Layers3, Workflow } from "lucide-react";
 import { Link } from "react-router-dom";
 import DemoRequestModal from "../components/DemoRequestModal";
 
@@ -21,6 +21,54 @@ const featureCards = [
     text: "Seamless integration-ready workflows for growing teams"
   }
 ];
+
+const faqs = [
+  {
+    q: "What is ZebraSupport?",
+    a: "ZebraSupport is a B2B AI-powered customer support ticket platform. It automatically classifies incoming tickets, routes them by priority, and sends instant AI-generated replies to common questions — so your team focuses on what actually needs a human."
+  },
+  {
+    q: "How does the AI auto-reply work?",
+    a: "When a ticket is submitted, ZebraSupport classifies its intent and checks it against your FAQ library. If it matches a known topic, an AI-generated reply is sent instantly. If not, the ticket is escalated to your support team with a priority score already attached."
+  },
+  {
+    q: "Do I need to integrate an external AI service?",
+    a: "No. ZebraSupport includes a built-in AI reply engine with no external LLM dependency. Everything runs within your stack."
+  },
+  {
+    q: "What subscription plans are available?",
+    a: "We offer Free (3 users, 50 tickets/month), Plus (10 users, 500 tickets/month), and Pro (unlimited users and tickets with CSV export). Plan upgrades are handled through our sales team."
+  },
+  {
+    q: "How do I add users to my organisation?",
+    a: "Org owners and admins can invite users directly from the admin dashboard. There is no public self-signup — all users are invited and scoped to your organisation."
+  },
+  {
+    q: "Is my data isolated from other organisations?",
+    a: "Yes. All ticket, analytics, and user data is strictly scoped to your organisation on the server side. No cross-tenant data access is possible."
+  },
+  {
+    q: "How do I get started?",
+    a: "Click 'Book a Demo' and our team will set up your organisation, walk you through the platform, and get your first tickets flowing — usually within the same day."
+  }
+];
+
+const FaqItem = ({ q, a }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-black/10 last:border-b-0">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex w-full items-center justify-between gap-4 py-5 text-left font-bold"
+      >
+        <span>{q}</span>
+        <ChevronDown size={18} className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && <p className="pb-5 text-sm leading-relaxed text-black/70">{a}</p>}
+    </div>
+  );
+};
 
 const priorityStyles = {
   High: "text-red-700",
@@ -281,6 +329,14 @@ const HomePage = () => {
               <p className="text-4xl font-black">3,000+</p>
               <p className="text-sm uppercase tracking-[0.2em] text-black/70">Tickets handled this month</p>
             </div>
+          </div>
+        </section>
+        <section className="mx-auto max-w-3xl px-6 py-14">
+          <h2 className="text-3xl font-black">Frequently asked questions</h2>
+          <div className="mt-8 rounded-2xl border border-black bg-white px-6">
+            {faqs.map((item) => (
+              <FaqItem key={item.q} q={item.q} a={item.a} />
+            ))}
           </div>
         </section>
       </main>

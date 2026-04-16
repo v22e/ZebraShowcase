@@ -12,7 +12,7 @@ const startQueueWorker = () => {
     queueName,
     async (job) => {
       const { ticketId, topic, orgId } = job.data;
-      const aiReply = getReplyByTopic(topic);
+      const aiReply = await getReplyByTopic(topic);
       if (!aiReply) return;
 
       await new Promise((resolve) => setTimeout(resolve, 1200));

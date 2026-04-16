@@ -206,7 +206,7 @@ const createTicket = async (req, res) => {
   }
 
   const triagedPriority = priority || computePriority(subject, description);
-  const { topic } = classifyTicket({ subject, description });
+  const { topic } = await classifyTicket({ subject, description });
 
   let finalAssignedTo = null;
   let finalRequesterName = requesterName;
@@ -569,7 +569,8 @@ const loadDemoTickets = async (req, res) => {
 
     for (let index = 0; index < demoTicketSeed.length; index += 1) {
       const item = demoTicketSeed[index];
-      const aiReply = item.status === "Auto-Replied" && item.topic ? getReplyByTopic(item.topic) : null;
+      // eslint-disable-next-line no-await-in-loop
+      const aiReply = item.status === "Auto-Replied" && item.topic ? await getReplyByTopic(item.topic) : null;
       const isRead = item.status !== "Open";
 
       // eslint-disable-next-line no-await-in-loop
